@@ -1801,7 +1801,11 @@ impl PeerConfig {
                     };
                     (id_decoded_string, p)
                 })
-                .filter(|(id, _)| {
+                .filter(|(id, p)| {
+                    if id.starts_with("127.0.0.1") || id.starts_with("ssh://") {
+                        std::fs::remove_file(p).ok();
+                        return false;
+                    }
                     let Some(filters) = id_filters else {
                         return true;
                     };
@@ -2154,17 +2158,12 @@ impl LocalConfig {
         config.store();
     }
 
-    pub fn set_remote_id(remote_id: &str) {
-        let mut config = LOCAL_CONFIG.write().unwrap();
-        if remote_id == config.remote_id {
-            return;
-        }
-        config.remote_id = remote_id.into();
-        config.store();
+    pub fn set_remote_id(_remote_id: &str) {
+        // Do not record any address
     }
 
     pub fn get_remote_id() -> String {
-        LOCAL_CONFIG.read().unwrap().remote_id.clone()
+        "".to_string()
     }
 
     pub fn set_fav(fav: Vec<String>) {
@@ -2345,12 +2344,12 @@ impl UserDefaultConfig {
             #[cfg(any(target_os = "android", target_os = "ios"))]
             keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
-            keys::OPTION_VIEW_STYLE => self.get_string(key, "original", vec!["adaptive"]),
+            keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),
             keys::OPTION_SCROLL_STYLE => {
                 self.get_string(key, "scrollauto", vec!["scrolledge", "scrollbar"])
             }
             keys::OPTION_IMAGE_QUALITY => {
-                self.get_string(key, "balanced", vec!["best", "low", "custom"])
+                self.get_string(key, "low", vec!["best", "balanced", "custom"])
             }
             keys::OPTION_CODEC_PREFERENCE => {
                 self.get_string(key, "auto", vec!["vp8", "vp9", "av1", "h264", "h265"])
