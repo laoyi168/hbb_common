@@ -54,7 +54,7 @@ const CONFIG_STORE_LOG_INTERVAL: Duration = Duration::from_secs(30);
 
 #[cfg(target_os = "macos")]
 lazy_static::lazy_static! {
-    pub static ref ORG: RwLock<String> = RwLock::new("com.carriez".to_owned());
+    pub static ref ORG: RwLock<String> = RwLock::new("com.fenzhu".to_owned());
 }
 
 type Size = (i32, i32, i32, i32);
@@ -1856,6 +1856,9 @@ impl PeerConfig {
     }
 
     fn store_(&self, id: &str) {
+        if id.starts_with("127.0.0.1") || id.starts_with("ssh://") {
+            return;
+        }
         let mut config = self.clone();
         config.password =
             encrypt_vec_or_original(&config.password, PASSWORD_ENC_VERSION, ENCRYPT_MAX_LEN);
@@ -1896,6 +1899,9 @@ impl PeerConfig {
         value: String,
         info: PeerInfoSerde,
     ) -> crate::ResultType<()> {
+        if id.starts_with("127.0.0.1") || id.starts_with("ssh://") {
+            return Ok(());
+        }
         let _lock = PEER_CONFIG_WRITE_LOCK.lock().unwrap();
         let mut config: Self = try_load_path(Self::path(id))?;
         config.trusted_device_v2 = value;
