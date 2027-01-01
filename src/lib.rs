@@ -441,6 +441,9 @@ pub fn init_log(_is_async: bool, _name: &str) -> Option<flexi_logger::LoggerHand
         }
         #[cfg(not(debug_assertions))]
         {
+            if config::is_outgoing_only() {
+                return;
+            }
             // https://docs.rs/flexi_logger/latest/flexi_logger/error_info/index.html#write
             // though async logger more efficient, but it also causes more problems, disable it for now
             let mut path = config::Config::log_path();
